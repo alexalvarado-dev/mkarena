@@ -26,10 +26,10 @@ SHOW TRIGGERS;"
 ```powershell
 docker compose up -d
 $OutputEncoding = New-Object System.Text.UTF8Encoding($false)
-Get-Content '.\mkarena_mysql.sql' -Raw -Encoding UTF8 | docker compose exec -T db mysql -uroot -pmkarena --default-character-set=utf8mb4
+Get-Content '.\mkarena_mysql.sql' -Raw -Encoding UTF8 | docker compose exec -T db mysql -uroot -p<DB_PASSWORD> --default-character-set=utf8mb4
 $env:DB_URL='jdbc:mysql://localhost:3307/mkarena?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false'
 $env:DB_USER='root'
-$env:DB_PASS='mkarena'
+$env:DB_PASS='<DB_PASSWORD>'
 ```
 
 ## 2. Arrancar y probar el motor
