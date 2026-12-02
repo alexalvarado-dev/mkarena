@@ -79,7 +79,7 @@ Las pruebas de dominio existentes no requieren H2. Para pruebas de integración/
 
 ## Despliegue en Render
 
-- **URL de despliegue:** **[PENDIENTE - completar tras despliegue]** (`https://<tu-servicio>.onrender.com`)
+- **URL de despliegue:** [https://mkarena.onrender.com](https://mkarena.onrender.com)
 - **Health check:** `GET /salud` (MVC/Thymeleaf, sin REST)
 - **Blueprint:** [`render.yaml`](render.yaml)
 - **ADR:** [`docs/adr/ADR-001-despliegue-render.md`](docs/adr/ADR-001-despliegue-render.md)
