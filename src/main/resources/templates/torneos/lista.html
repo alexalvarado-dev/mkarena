@@ -1,0 +1,22 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"><head th:replace="~{fragments :: head('Torneos')}"></head><body><nav th:replace="~{fragments :: nav}"></nav><main class="container pb-5"><div th:replace="~{fragments :: flash}"></div>
+<h3>Torneos</h3>
+<p class="text-muted">Formatos inspirados en los usados en fighting games y esports: eliminación simple, doble eliminación y todos contra todos.</p>
+<ul class="list-group mb-4">
+  <li class="list-group-item" th:each="t : ${torneos}">
+    <a th:href="@{/torneos/{id}(id=${t.id})}" th:text="${t.nombre}"></a>
+    <span class="badge bg-info text-dark" th:text="${t.formato.etiqueta}"></span>
+    <span class="badge bg-secondary" th:text="${t.estado}"></span>
+    <div class="small text-muted" th:if="${t.descripcion != null and !t.descripcion.isEmpty()}" th:text="${t.descripcion}"></div>
+  </li>
+  <li class="list-group-item text-muted" th:if="${torneos.isEmpty()}">Todavía no hay torneos.</li>
+</ul>
+<form sec:authorize="hasRole('ORGANIZADOR')" th:action="@{/torneos}" method="post" class="row g-2">
+  <div class="col-md-4"><input class="form-control" name="nombre" placeholder="Nombre del torneo" required></div>
+  <div class="col-md-3"><select class="form-select" name="formato">
+    <option th:each="f : ${formatos}" th:value="${f}" th:text="${f.etiqueta}"
+            th:selected="${f.name() == 'ELIMINACION_SIMPLE'}"></option>
+  </select></div>
+  <div class="col-md-3"><input class="form-control" name="descripcion" placeholder="Descripción (opcional)"></div>
+  <div class="col-md-2"><button class="btn btn-danger w-100">Crear</button></div>
+</form>
+</main></body></html>

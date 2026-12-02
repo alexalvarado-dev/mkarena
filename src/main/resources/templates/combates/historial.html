@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Historial')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main class="container pb-5">
+  <div th:replace="~{fragments :: flash}"></div>
+  <h3>Historial del combate #<span th:text="${c.id}"></span> (solo consulta)</h3>
+  <p th:text="${c.luchador.nombre} + ' vs ' + c.oponente.nombre + ' · ' + c.arena.nombre"></p>
+  <p th:if="${c.motivoAnulacion != null}" class="text-danger">Anulado: <span th:text="${c.motivoAnulacion}"></span></p>
+
+  <h5>Eventos del combate</h5>
+  <table class="table table-sm">
+    <tr><th>#</th><th>Ronda</th><th>Tipo</th><th>Detalle</th><th>Fecha</th></tr>
+    <tr th:each="e, i : ${eventos}">
+      <td th:text="${i.count}"></td><td th:text="${e.ronda}"></td><td th:text="${e.tipo}"></td>
+      <td th:text="${e.detalle}"></td>
+      <td th:text="${#temporals.format(e.fecha, 'yyyy-MM-dd HH:mm:ss')}"></td>
+    </tr>
+    <tr th:if="${eventos.isEmpty()}"><td colspan="5" class="text-muted">Sin eventos registrados.</td></tr>
+  </table>
+
+  <h5>Turnos (inmutables: no se pueden editar ni borrar)</h5>
+  <table class="table table-sm table-striped">
+    <tr><th>Ronda</th><th>Turno</th><th>Acción jugador</th><th>Acción sistema</th>
+        <th>Daño causado</th><th>Daño recibido</th><th>Vida T/R</th><th>Energía T/R</th></tr>
+    <tr th:each="t : ${turnos}">
+      <td th:text="${t.ronda}"></td><td th:text="${t.numero}"></td>
+      <td th:text="${t.accionJugador}"></td><td th:text="${t.accionOponente}"></td>
+      <td th:text="${t.danoAlOponente}"></td><td th:text="${t.danoAlJugador}"></td>
+      <td th:text="${t.vidaJugador + ' / ' + t.vidaOponente}"></td>
+      <td th:text="${t.energiaJugador + ' / ' + t.energiaOponente}"></td>
+    </tr>
+    <tr th:if="${turnos.isEmpty()}"><td colspan="8" class="text-muted">Aún no hay turnos.</td></tr>
+  </table>
+
+  <a class="btn btn-outline-dark btn-sm" th:href="@{/combates/{id}(id=${c.id})}">Volver al combate</a>
+</main>
+</body>
+</html>

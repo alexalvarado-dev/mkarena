@@ -1,0 +1,10 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"><head th:replace="~{fragments :: head('Auditoría')}"></head><body><nav th:replace="~{fragments :: nav}"></nav><main class="container pb-5"><div th:replace="~{fragments :: flash}"></div>
+<h3>Auditoría</h3>
+<form method="get" th:action="@{/auditoria}" class="row g-2 mb-3">
+ <div class="col-md-3"><input class="form-control" name="usuario" placeholder="Usuario" th:value="${param.usuario}"></div>
+ <div class="col-md-3"><input class="form-control" name="accion" placeholder="Acción exacta (ej. TURNO)" th:value="${param.accion}"></div>
+ <div class="col-md-2"><input class="form-control" type="date" name="desde"></div><div class="col-md-2"><input class="form-control" type="date" name="hasta"></div>
+ <div class="col-md-2"><button class="btn btn-danger w-100">Filtrar</button></div></form>
+<table class="table table-sm"><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Detalle</th></tr>
+<tr th:each="r : ${registros}"><td th:text="${#temporals.format(r.fecha, 'yyyy-MM-dd HH:mm:ss')}"></td><td th:text="${r.usuario}"></td><td th:text="${r.accion}"></td><td th:text="${r.detalle}"></td></tr></table>
+</main></body></html>

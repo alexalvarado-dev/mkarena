@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Combate')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main class="container pb-5">
+  <div th:replace="~{fragments :: flash}"></div>
+
+  <div class="d-flex justify-content-between align-items-center">
+    <h3>Combate #<span th:text="${c.id}"></span> · <span th:text="${c.arena.nombre}"></span>
+      <span class="badge bg-secondary" th:text="${c.estado}"></span></h3>
+    <div class="btn-group">
+      <a class="btn btn-outline-dark btn-sm" th:href="@{/combates/{id}/resultado(id=${c.id})}">Resultado</a>
+      <a class="btn btn-outline-dark btn-sm" th:href="@{/combates/{id}/historial(id=${c.id})}">Historial</a>
+    </div>
+  </div>
+
+  <p>Ronda <b th:text="${c.ronda}"></b> · Turno de la ronda <b th:text="${c.turnoRonda}"></b>/<b th:text="${maxTurnos}"></b>
+     · Marcador <b th:text="${c.victoriasJugador + ' - ' + c.victoriasOponente}"></b>
+     <span th:if="${c.torneo != null}">· Torneo: <b th:text="${c.torneo.nombre}"></b></span></p>
+  <p class="text-danger" th:if="${c.motivoAnulacion != null}">Anulado: <span th:text="${c.motivoAnulacion}"></span></p>
+
+  <div class="row mb-3">
+    <div class="col-md-6">
+      <h5 th:text="${c.luchador.nombre} + ' (jugador)'"></h5>
+      <div class="progress mb-1">
+        <div class="progress-bar bg-success" th:style="'width:' + (${c.luchador.vida > 0} ? ${c.vidaJugador * 100 / c.luchador.vida} : 0) + '%'"
+             th:text="${c.vidaJugador}"></div>
+      </div>
+      <div class="progress">
+        <div class="progress-bar bg-warning" th:style="'width:' + ${c.energiaJugador} + '%'"
+             th:text="'Energía ' + ${c.energiaJugador} + '/' + ${energiaMax}"></div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <h5 th:text="${c.oponente.nombre} + ' (sistema)'"></h5>
+      <div class="progress mb-1">
+        <div class="progress-bar bg-danger" th:style="'width:' + (${c.oponente.vida > 0} ? ${c.vidaOponente * 100 / c.oponente.vida} : 0) + '%'"
+             th:text="${c.vidaOponente}"></div>
+      </div>
+      <div class="progress">
+        <div class="progress-bar bg-warning" th:style="'width:' + ${c.energiaOponente} + '%'"
+             th:text="'Energía ' + ${c.energiaOponente} + '/' + ${energiaMax}"></div>
+      </div>
+    </div>
+  </div>
+
+  <form th:if="${esDueno and c.estado.name() == 'EN_CURSO'}" th:action="@{/combates/{id}/turnos(id=${c.id})}"
+        method="post" class="mb-3">
+    <button class="btn btn-outline-dark" name="accion" value="LIGERO">Golpe ligero</button>
+    <button class="btn btn-outline-dark" name="accion" value="FUERTE">Golpe fuerte</button>
+    <button class="btn btn-outline-danger" name="accion" value="ESPECIAL"
+            th:disabled="${c.energiaJugador < 30}">Especial (30)</button>
+    <button class="btn btn-outline-primary" name="accion" value="BLOQUEO">Bloqueo</button>
+    <span class="form-text">El daño y la energía los calcula el servidor; el navegador solo muestra el resultado.</span>
+  </form>
+
+  <div th:if="${c.estado.name() == 'FINALIZADO'}" class="alert alert-info">
+    <b th:text="${c.ganadorJugador} ? '¡Ganaste el combate!' : 'Perdiste el combate.'"></b>
+    <span th:if="${c.fatality}" class="badge bg-danger">FATALITY</span>
+    <form th:if="${esDueno and c.fatalityDisponible()}" th:action="@{/combates/{id}/fatality(id=${c.id})}"
+          method="post" class="d-inline">
+      <button class="btn btn-danger btn-sm">Ejecutar Fatality (energía al cierre: <span th:text="${c.energiaFinal}"></span>)</button>
+    </form>
+  </div>
+
+  <div th:if="${!eventos.isEmpty()}" class="alert alert-secondary py-2">
+    <b>Último evento:</b> <span th:text="${eventos[eventos.size() - 1].detalle}"></span>
+  </div>
+
+  <h5>Historial turno por turno (solo lectura)</h5>
+  <table class="table table-sm">
+    <tr><th>R</th><th>T</th><th>Tú</th><th>Rival</th><th>Daño causado</th><th>Daño recibido</th>
+        <th>Vida T/R</th><th>Energía T/R</th></tr>
+    <tr th:each="t : ${turnos}">
+      <td th:text="${t.ronda}"></td><td th:text="${t.numero}"></td>
+      <td th:text="${t.accionJugador}"></td><td th:text="${t.accionOponente}"></td>
+      <td th:text="${t.danoAlOponente}"></td><td th:text="${t.danoAlJugador}"></td>
+      <td th:text="${t.vidaJugador + ' / ' + t.vidaOponente}"></td>
+      <td th:text="${t.energiaJugador + ' / ' + t.energiaOponente}"></td>
+    </tr>
+    <tr th:if="${turnos.isEmpty()}"><td colspan="8" class="text-muted">Aún no hay turnos.</td></tr>
+  </table>
+  <a class="btn btn-outline-dark btn-sm" th:href="@{/combates/{id}/historial(id=${c.id})}">Ver historial completo y eventos</a>
+</main>
+</body>
+</html>

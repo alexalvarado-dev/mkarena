@@ -1,0 +1,11 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"><head th:replace="~{fragments :: head('Ingresar')}"></head><body><nav th:replace="~{fragments :: nav}"></nav><main class="container" style="max-width:420px">
+<h3>Iniciar sesión</h3>
+<div class="alert alert-danger" th:if="${param.error}">Credenciales inválidas o cuenta inactiva.</div>
+<div class="alert alert-info" th:if="${param.salio}">Sesión cerrada.</div>
+<form th:action="@{/login}" method="post" class="vstack gap-2">
+  <input class="form-control" name="username" type="email" placeholder="Correo" required>
+  <input class="form-control" name="password" type="password" placeholder="Contraseña" required>
+  <button class="btn btn-danger">Entrar</button>
+</form>
+<p class="text-muted small mt-3">Demo: jugador@mk.test / Mk2026!</p>
+</main></body></html>

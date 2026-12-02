@@ -1,0 +1,10 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"><head th:replace="~{fragments :: head('Moderación')}"></head><body><nav th:replace="~{fragments :: nav}"></nav><main class="container pb-5"><div th:replace="~{fragments :: flash}"></div>
+<h3>Moderación de combates</h3>
+<table class="table table-sm"><tr><th>#</th><th>Jugador</th><th>Estado</th><th>Marcador</th><th>Anular (motivo obligatorio)</th></tr>
+<tr th:each="c : ${combates}"><td><a th:href="@{/combates/{id}(id=${c.id})}" th:text="${c.id}"></a></td><td th:text="${c.jugador.nombre}"></td><td th:text="${c.estado}"></td>
+<td th:text="${c.victoriasJugador + ' - ' + c.victoriasOponente}"></td>
+<td><form th:action="@{/moderacion/combates/{id}/anular(id=${c.id})}" method="post" class="input-group input-group-sm"><input class="form-control" name="motivo" required><button class="btn btn-danger">Anular</button></form></td></tr></table>
+<h5>Suspender jugadores</h5>
+<ul class="list-group"><li class="list-group-item d-flex justify-content-between" th:each="j : ${jugadores}"><span th:text="${j.nombre + ' (' + j.email + ')' + (j.activo ? '' : ' — suspendido')}"></span>
+<form th:if="${j.activo}" th:action="@{/moderacion/usuarios/{id}/suspender(id=${j.id})}" method="post"><button class="btn btn-sm btn-outline-danger">Suspender</button></form></li></ul>
+</main></body></html>

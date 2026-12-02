@@ -1,0 +1,23 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title th:text="${title} + ' · MK Arena'">MK Arena</title>
+<link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}"></head>
+<body>
+<nav th:fragment="nav" class="navbar navbar-expand-lg navbar-dark bg-dark mb-4"><div class="container">
+  <a class="navbar-brand fw-bold text-danger" th:href="@{/}">MK ARENA</a>
+  <ul class="navbar-nav me-auto">
+    <li class="nav-item"><a class="nav-link" th:href="@{/luchadores}">Luchadores</a></li>
+    <li class="nav-item"><a class="nav-link" th:href="@{/arenas}">Arenas</a></li>
+    <li class="nav-item"><a class="nav-link" th:href="@{/torneos}">Torneos</a></li>
+    <li class="nav-item" sec:authorize="hasRole('JUGADOR')"><a class="nav-link" th:href="@{/combates}">Mis combates</a></li>
+    <li class="nav-item" sec:authorize="hasRole('DISENADOR')"><a class="nav-link" th:href="@{/balance}">Balance</a></li>
+    <li class="nav-item" sec:authorize="hasRole('MODERADOR')"><a class="nav-link" th:href="@{/moderacion}">Moderación</a></li>
+    <li class="nav-item" sec:authorize="hasRole('ADMINISTRADOR')"><a class="nav-link" th:href="@{/admin/usuarios}">Usuarios</a></li>
+    <li class="nav-item" sec:authorize="hasRole('ADMINISTRADOR')"><a class="nav-link" th:href="@{/auditoria}">Auditoría</a></li>
+  </ul>
+  <span class="navbar-text me-3" sec:authorize="isAuthenticated()" sec:authentication="name"></span>
+  <form th:action="@{/logout}" method="post" sec:authorize="isAuthenticated()"><button class="btn btn-outline-light btn-sm">Salir</button></form>
+  <a class="btn btn-danger btn-sm" th:href="@{/login}" sec:authorize="!isAuthenticated()">Ingresar</a>
+</div></nav>
+<div th:fragment="flash"><div class="alert alert-danger" th:if="${error}" th:text="${error}"></div><div class="alert alert-success" th:if="${ok}" th:text="${ok}"></div></div>
+</body></html>

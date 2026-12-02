@@ -1,0 +1,12 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"><head th:replace="~{fragments :: head('Ficha')}"></head><body><nav th:replace="~{fragments :: nav}"></nav><main class="container pb-5"><div th:replace="~{fragments :: flash}"></div>
+<h3 th:text="${l.nombre}"></h3><p th:text="${l.descripcion}"></p>
+<p>Vida <b th:text="${l.vida}"></b> · Ataque <b th:text="${l.ataque}"></b> · Defensa <b th:text="${l.defensa}"></b> · Velocidad <b th:text="${l.velocidad}"></b></p>
+<h5>Movimientos</h5>
+<table class="table table-sm"><tr><th>Nombre</th><th>Tipo</th><th>Daño</th><th>Energía</th></tr>
+<tr th:each="m : ${l.movimientos}"><td th:text="${m.nombre}"></td><td th:text="${m.tipo}"></td><td th:text="${m.dano}"></td><td th:text="${m.costoEnergia}"></td></tr></table>
+<form sec:authorize="hasRole('DISENADOR')" th:action="@{/luchadores/{id}/movimientos(id=${l.id})}" method="post" class="row g-2">
+  <div class="col-md-4"><input class="form-control" name="nombre" placeholder="Nombre del movimiento" required></div>
+  <div class="col-md-3"><select class="form-select" name="tipo"><option th:each="t : ${tipos}" th:value="${t}" th:text="${t}"></option></select></div>
+  <div class="col-md-2"><input class="form-control" name="dano" type="number" min="1" placeholder="Daño" required></div>
+  <div class="col-md-3"><button class="btn btn-danger w-100">Agregar (especial = 30 energía)</button></div></form>
+</main></body></html>

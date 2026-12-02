@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Nuevo combate')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main class="container pb-5">
+  <div th:replace="~{fragments :: flash}"></div>
+  <h3>Nuevo combate (mejor de 3 rondas)</h3>
+  <p class="text-muted">El oponente lo elige el sistema entre los luchadores del catálogo. Cada ronda empieza con
+     vida completa y energía en 0; hay máximo 12 turnos por ronda. El especial cuesta 30 de energía.</p>
+  <form th:action="@{/combates}" method="post" class="vstack gap-2" style="max-width:480px">
+    <label for="luchadorId">Luchador</label>
+    <select class="form-select" id="luchadorId" name="luchadorId">
+      <option th:each="l : ${luchadores}" th:value="${l.id}" th:text="${l.nombre}"></option>
+    </select>
+    <label for="arenaId">Arena</label>
+    <select class="form-select" id="arenaId" name="arenaId">
+      <option th:each="a : ${arenas}" th:value="${a.id}" th:text="${a.nombre}"></option>
+    </select>
+    <label for="torneoId">Torneo (solo si el Organizador te inscribió)</label>
+    <select class="form-select" id="torneoId" name="torneoId">
+      <option value="">— Combate libre —</option>
+      <option th:each="t : ${torneos}" th:value="${t.id}" th:text="${t.nombre}"></option>
+    </select>
+    <button class="btn btn-danger">Pelear</button>
+  </form>
+  <p th:if="${luchadores.size() < 2}" class="text-danger mt-3">
+    Se necesitan al menos 2 luchadores con movimientos completos para iniciar un combate.
+  </p>
+</main>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"><head th:replace="~{fragments :: head('Luchadores')}"></head><body><nav th:replace="~{fragments :: nav}"></nav><main class="container pb-5"><div th:replace="~{fragments :: flash}"></div>
+<h3>Luchadores</h3>
+<table class="table"><tr><th>Nombre</th><th>Vida</th><th>Ataque</th><th>Defensa</th><th>Velocidad</th></tr>
+<tr th:each="l : ${luchadores}"><td><a th:href="@{/luchadores/{id}(id=${l.id})}" th:text="${l.nombre}"></a></td>
+<td th:text="${l.vida}"></td><td th:text="${l.ataque}"></td><td th:text="${l.defensa}"></td><td th:text="${l.velocidad}"></td></tr></table>
+<form sec:authorize="hasRole('DISENADOR')" th:action="@{/luchadores}" method="post" class="row g-2">
+  <h5>Nuevo luchador</h5>
+  <div class="col-md-3"><input class="form-control" name="nombre" placeholder="Nombre" required></div>
+  <div class="col-md-1"><input class="form-control" name="vida" type="number" min="1" placeholder="Vida" required></div>
+  <div class="col-md-1"><input class="form-control" name="ataque" type="number" min="1" placeholder="Atq" required></div>
+  <div class="col-md-1"><input class="form-control" name="defensa" type="number" min="1" placeholder="Def" required></div>
+  <div class="col-md-1"><input class="form-control" name="velocidad" type="number" min="1" placeholder="Vel" required></div>
+  <div class="col-md-3"><input class="form-control" name="descripcion" placeholder="Descripción"></div>
+  <div class="col-md-2"><button class="btn btn-danger w-100">Crear</button></div></form>
+</main></body></html>

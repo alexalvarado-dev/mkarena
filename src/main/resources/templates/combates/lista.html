@@ -1,0 +1,8 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"><head th:replace="~{fragments :: head('Combates')}"></head><body><nav th:replace="~{fragments :: nav}"></nav><main class="container pb-5"><div th:replace="~{fragments :: flash}"></div>
+<h3>Mis combates</h3><a class="btn btn-danger mb-3" th:href="@{/combates/nuevo}">Nuevo combate</a>
+<table class="table"><tr><th>#</th><th>Luchador</th><th>Rival</th><th>Arena</th><th>Marcador</th><th>Estado</th><th>Acciones</th></tr>
+<tr th:each="c : ${combates}"><td><a th:href="@{/combates/{id}(id=${c.id})}" th:text="${c.id}"></a></td><td th:text="${c.luchador.nombre}"></td>
+<td th:text="${c.oponente.nombre}"></td><td th:text="${c.arena.nombre}"></td><td th:text="${c.victoriasJugador + ' - ' + c.victoriasOponente}"></td><td th:text="${c.estado}"></td>
+<td><a class="btn btn-sm btn-outline-dark" th:href="@{/combates/{id}/resultado(id=${c.id})}">Resultado</a>
+    <a class="btn btn-sm btn-outline-dark" th:href="@{/combates/{id}/historial(id=${c.id})}">Historial</a></td></tr></table>
+</main></body></html>

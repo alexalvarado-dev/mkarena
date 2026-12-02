@@ -1,0 +1,51 @@
+# Java / Maven / Gradle
+target/
+build/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+hs_err_pid*
+replay_pid*
+
+# Maven wrapper (keep if added later)
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+*.sts4-cache
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+application-local.properties
+*.pem
+*.key
+*.p12
+*.jks
+
+# Local tooling / binaries / legacy (do not commit)
+oracleJdk-27/
+legacy/
+mkarena_mysql.sql.legacy
+
+# Node (if ever added)
+node_modules/
+
+# Docker local overrides
+docker-compose.override.yml

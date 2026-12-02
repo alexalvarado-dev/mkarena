@@ -1,0 +1,5 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"><head th:replace="~{fragments :: head('Balance')}"></head><body><nav th:replace="~{fragments :: nav}"></nav><main class="container pb-5"><div th:replace="~{fragments :: flash}"></div>
+<h3>Balance: victorias y derrotas por luchador (solo lectura)</h3>
+<table class="table"><tr><th>Luchador</th><th>Victorias</th><th>Derrotas</th></tr>
+<tr th:each="f : ${filas}"><td th:text="${f[0]}"></td><td th:text="${f[1]}"></td><td th:text="${f[2]}"></td></tr></table>
+</main></body></html>

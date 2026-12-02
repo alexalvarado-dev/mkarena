@@ -1,0 +1,9 @@
+# Perfil local (PostgreSQL en Docker Compose).
+# Copia este archivo como application-local.properties (está en .gitignore) o usa variables de entorno.
+spring.datasource.url=jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/${DB_NAME:mkarena}
+spring.datasource.username=${DB_USER:mkarena}
+spring.datasource.password=${DB_PASSWORD:change_me_local_password}
+spring.datasource.driver-class-name=org.postgresql.Driver
+
+# En local se puede activar la semilla de datos de demostración
+app.seed=${APP_SEED:true}

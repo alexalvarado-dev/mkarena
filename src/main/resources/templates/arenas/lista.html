@@ -1,0 +1,8 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"><head th:replace="~{fragments :: head('Arenas')}"></head><body><nav th:replace="~{fragments :: nav}"></nav><main class="container pb-5"><div th:replace="~{fragments :: flash}"></div>
+<h3>Arenas</h3>
+<ul class="list-group mb-3"><li class="list-group-item" th:each="a : ${arenas}"><b th:text="${a.nombre}"></b> — <span th:text="${a.descripcion}"></span></li></ul>
+<form sec:authorize="hasRole('DISENADOR')" th:action="@{/arenas}" method="post" class="row g-2">
+  <div class="col-md-4"><input class="form-control" name="nombre" placeholder="Nombre" required></div>
+  <div class="col-md-6"><input class="form-control" name="descripcion" placeholder="Descripción"></div>
+  <div class="col-md-2"><button class="btn btn-danger w-100">Crear</button></div></form>
+</main></body></html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Resultado')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main class="container pb-5">
+  <div th:replace="~{fragments :: flash}"></div>
+  <h3>Resultado del combate #<span th:text="${c.id}"></span></h3>
+  <p th:text="${c.luchador.nombre} + ' vs ' + c.oponente.nombre + ' en ' + c.arena.nombre"></p>
+  <p>Marcador: <b th:text="${c.victoriasJugador + ' - ' + c.victoriasOponente}"></b> ·
+     Estado: <b th:text="${c.estado}"></b></p>
+
+  <div th:if="${c.estado.name() == 'FINALIZADO'}" class="alert"
+       th:classappend="${c.ganadorJugador} ? 'alert-success' : 'alert-secondary'">
+    <h4 th:text="${c.ganadorJugador} ? '¡Ganaste el combate!' : 'Perdiste el combate.'"></h4>
+    <p th:if="${c.fatality}" class="mb-0"><span class="badge bg-danger">FATALITY</span>
+       · El evento quedó registrado en el historial del combate y en auditoría.</p>
+    <form th:if="${esDueno and c.fatalityDisponible()}" th:action="@{/combates/{id}/fatality(id=${c.id})}"
+          method="post" class="mt-2">
+      <button class="btn btn-danger">Ejecutar Fatality (requiere energía 100 al cierre de la última ronda)</button>
+    </form>
+  </div>
+
+  <p class="text-danger" th:if="${c.estado.name() == 'ANULADO'}">
+    Combate anulado por el Moderador: <b th:text="${c.motivoAnulacion}"></b>. No suma al ranking.
+  </p>
+  <p th:if="${c.estado.name() == 'EN_CURSO'}">El combate sigue en curso.</p>
+
+  <a class="btn btn-danger btn-sm" th:href="@{/combates/{id}(id=${c.id})}">Volver a la pelea</a>
+  <a class="btn btn-outline-dark btn-sm" th:href="@{/combates/{id}/historial(id=${c.id})}">Historial (solo lectura)</a>
+</main>
+</body>
+</html>
