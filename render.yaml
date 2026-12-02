@@ -1,0 +1,48 @@
+services:
+  - type: web
+    name: mkarena
+    runtime: docker
+    plan: free
+    autoDeploy: true
+    healthCheckPath: /salud
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: APP_SEED
+        value: "true"
+      - key: DB_HOST
+        fromDatabase:
+          name: mkarena-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: mkarena-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: mkarena-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: mkarena-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: mkarena-db
+          property: password
+      - key: SEED_ADMIN_PASSWORD
+        sync: false
+      - key: SEED_JUGADOR_PASSWORD
+        sync: false
+      - key: SEED_DISENADOR_PASSWORD
+        sync: false
+      - key: SEED_ORGANIZADOR_PASSWORD
+        sync: false
+      - key: SEED_MODERADOR_PASSWORD
+        sync: false
+
+databases:
+  - name: mkarena-db
+    plan: free
+    databaseName: mkarena
+    user: mkarena

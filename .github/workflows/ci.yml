@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: mkarena_test
+          POSTGRES_USER: mkarena
+          POSTGRES_PASSWORD: mkarena_test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U mkarena -d mkarena_test"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      SPRING_PROFILES_ACTIVE: local
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_NAME: mkarena_test
+      DB_USER: mkarena
+      DB_PASSWORD: mkarena_test_password
+      APP_SEED: "false"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build and verify
+        run: mvn -B verify

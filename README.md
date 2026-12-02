@@ -78,17 +78,49 @@ mvn test
 Las pruebas de dominio existentes no requieren H2. Para pruebas de integración/persistencia, usar **Testcontainers** o PostgreSQL local (no H2, no MongoDB).
 
 ## Despliegue en Render
-- URL de despliegue: **[PENDIENTE - completar tras despliegue]** (`https://<tu-servicio>.onrender.com`)
-- Health check: `/salud`
-- Blueprint: `render.yaml` (a crear en Paso 3)
-- Guía: ver `docs/adr/` y sección de despliegue cuando se complete el Paso 3.
 
-### Variables esperadas en producción (Render)
-- `SPRING_PROFILES_ACTIVE=prod`
-- `PORT` (inyectado por Render)
-- `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` (desde BD administrada Render)
-- `APP_SEED=true|false`
-- `SEED_ADMIN_PASSWORD`, `SEED_JUGADOR_PASSWORD`, `SEED_DISENADOR_PASSWORD`, `SEED_ORGANIZADOR_PASSWORD`, `SEED_MODERADOR_PASSWORD` (`sync: false`)
+- **URL de despliegue:** **[PENDIENTE - completar tras despliegue]** (`https://<tu-servicio>.onrender.com`)
+- **Health check:** `GET /salud` (MVC/Thymeleaf, sin REST)
+- **Blueprint:** [`render.yaml`](render.yaml)
+- **ADR:** [`docs/adr/ADR-001-despliegue-render.md`](docs/adr/ADR-001-despliegue-render.md)
+
+### Pasos exactos en el panel de Render (los haces tú)
+1. En Render: **New +** → **Blueprint**.
+2. Conecta el repositorio GitHub `alexalvarado-dev/mkarena` y selecciona la rama `main`.
+3. Render detectará `render.yaml`. Revisa los recursos a crear:
+   - Web Service `mkarena` (Docker, plan free, health check `/salud`).
+   - PostgreSQL `mkarena-db` (plan free).
+4. Antes de aplicar, completa las variables marcadas `sync: false`:
+   - `SEED_ADMIN_PASSWORD`
+   - `SEED_JUGADOR_PASSWORD`
+   - `SEED_DISENADOR_PASSWORD`
+   - `SEED_ORGANIZADOR_PASSWORD`
+   - `SEED_MODERADOR_PASSWORD`
+   Usa contraseñas fuertes (no uses las de demo local en producción pública).
+5. Haz clic en **Apply/Create**. Render aprovisionará la BD y construirá la imagen Docker.
+6. Verifica logs:
+   - **Dashboard del servicio → Logs**: revisa build Docker y arranque Spring Boot.
+   - Busca `Started MkArenaApplication` y que Flyway aplique `V1__init.sql`.
+   - Si falla por BD, revisa que `DB_*` se hayan inyectado desde `fromDatabase`.
+7. Auto-deploy:
+   - En el servicio, **Settings → Build & Deploy → Auto-Deploy** = `Yes` (para deploy en cada push a `main`).
+8. Carga de datos de demostración en producción:
+   - Opción A: `APP_SEED=true` (ya está en `render.yaml`) y credenciales `SEED_*` configuradas; al arrancar, `DatosIniciales` inserta datos ficticios idempotentes.
+   - Opción B: usar el formulario de importación CSV por Spring MVC cuando esté implementado (flujo SDD pendiente).
+9. Prueba final: abre `https://<tu-servicio>.onrender.com/salud` y luego login con los 5 roles.
+
+### Variables de entorno (Render)
+| Variable | Origen | Nota |
+|---|---|---|
+| `SPRING_PROFILES_ACTIVE` | `render.yaml` | `prod` |
+| `PORT` | Render | Inyectado automáticamente |
+| `DB_HOST/PORT/NAME/USER/PASSWORD` | `fromDatabase` | Desde `mkarena-db` |
+| `APP_SEED` | `render.yaml` | `true/false` |
+| `SEED_*_PASSWORD` | Panel Render | `sync:false`, las defines tú |
+
+### Límites del plan gratuito (verificar vigencia)
+- El Web Service gratuito puede entrar en suspensión por inactividad y tardar en “despertar” en la siguiente petición.
+- La base de datos PostgreSQL gratuita tiene límites y puede tener vencimiento/política de retención según la documentación vigente de Render. **Verifica la documentación actual de Render antes de la entrega/demo**.
 
 ## Artefactos SDD y Scrum
 - Constitución: [`docs/sdd/constitution.md`](docs/sdd/constitution.md)
@@ -101,9 +133,9 @@ Las pruebas de dominio existentes no requieren H2. Para pruebas de integración/
 ```text
 .
 ├── AGENTS.md
-├── Dockerfile                 # (Paso 3)
+├── Dockerfile                 # build multietapa para Render
 ├── docker-compose.yml         # PostgreSQL local
-├── render.yaml                # (Paso 3)
+├── render.yaml                # Blueprint Render
 ├── pom.xml
 ├── docs/
 │   ├── adr/
