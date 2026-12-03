@@ -1,6 +1,7 @@
 package com.mkarena.domain;
 
 import jakarta.persistence.*;
+import java.util.List;
 
 @Entity
 @Table(name = "arenas")
@@ -13,7 +14,22 @@ public class Arena {
     /** Constructor sin argumentos exigido por JPA. */
     public Arena() { }
 
-    public Arena(String n, String d) { nombre = n; descripcion = d; }
+    public Arena(String n, String d) {
+        if (n == null || n.isBlank()) throw new AccionInvalidaException("El nombre de la arena es obligatorio.");
+        nombre = n.trim();
+        descripcion = d == null ? null : d.trim();
+    }
+
+    /** Construye una arena desde una fila CSV: {@code nombre,descripcion}. */
+    public static Arena desdeCsv(List<String> c) {
+        if (c == null || c.isEmpty() || c.get(0) == null || c.get(0).isBlank()) {
+            throw new AccionInvalidaException("El nombre de la arena es obligatorio.");
+        }
+        String nombre = c.get(0).trim();
+        if (nombre.length() > 255) throw new AccionInvalidaException("El nombre de la arena no puede superar 255 caracteres.");
+        String descripcion = c.size() > 1 && c.get(1) != null ? c.get(1).trim() : "";
+        return new Arena(nombre, descripcion);
+    }
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }

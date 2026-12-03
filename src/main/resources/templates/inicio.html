@@ -1,11 +1,227 @@
-<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"><head th:replace="~{fragments :: head('Resumen')}"></head><body><nav th:replace="~{fragments :: nav}"></nav><main class="container pb-5"><div th:replace="~{fragments :: flash}"></div>
-<h3>Resumen de la arena</h3>
-<div class="row"><div class="col-md-5"><h5>Ranking (3 pts por victoria)</h5>
-<table class="table table-sm"><tr><th>#</th><th>Jugador</th><th>Victorias</th><th>Puntos</th></tr>
-<tr th:each="r,s : ${ranking}"><td th:text="${s.count}"></td><td th:text="${r[0]}"></td><td th:text="${r[1]}"></td><td th:text="${r[1] * 3}"></td></tr>
-<tr th:if="${ranking.isEmpty()}"><td colspan="4" class="text-muted">Aún no hay combates finalizados.</td></tr></table></div>
-<div class="col-md-7"><h5>Últimos combates finalizados</h5>
-<table class="table table-sm"><tr><th>Jugador</th><th>Luchador</th><th>Rival</th><th>Marcador</th></tr>
-<tr th:each="c : ${finalizados}"><td th:text="${c.jugador.nombre}"></td><td th:text="${c.luchador.nombre}"></td><td th:text="${c.oponente.nombre}"></td>
-<td th:text="${c.victoriasJugador + ' - ' + c.victoriasOponente}"></td></tr></table></div></div>
-</main></body></html>
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Arena de combate')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+
+<main id="contenido">
+  <section id="hero" class="hero-mk" aria-labelledby="hero-titulo">
+    <div class="container">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+          <p class="text-uppercase fw-bold small mb-2 text-warning">Torneos · Combates · Ranking</p>
+          <h1 id="hero-titulo" class="display-4 mb-3">Entra a MKArena y demuestra quién domina el cuadrilátero.</h1>
+          <p class="lead mb-4">Explora luchadores originales, sigue los torneos y consulta un ranking calculado con
+            resultados reales. Sin descargas, sin atajos: todo ocurre en el servidor.</p>
+          <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-danger btn-lg" sec:authorize="!isAuthenticated()" th:href="@{/login}">Ingresar</a>
+            <a class="btn btn-danger btn-lg" sec:authorize="isAuthenticated()" th:href="@{/arena}">Ir a la arena</a>
+            <a class="btn btn-outline-light btn-lg" th:href="@{/torneos}">Ver torneos</a>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="card card-mk text-dark">
+            <div class="card-body">
+              <h2 class="h5">¿Listo para pelear?</h2>
+              <p class="mb-3">Crea tu cuenta de jugador, elige un luchador y juega al mejor de tres rondas.</p>
+              <a class="btn btn-danger w-100" sec:authorize="!isAuthenticated()" th:href="@{/login}">Ingresar</a>
+              <a class="btn btn-danger w-100" sec:authorize="isAuthenticated()" th:href="@{/arena}">Ir a la arena</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cifras" class="seccion-mk" aria-labelledby="cifras-titulo">
+    <div class="container">
+      <h2 id="cifras-titulo" class="h3 mb-4">La arena en cifras</h2>
+      <div class="row g-3">
+        <div class="col-6 col-lg-3">
+          <div class="cifra-mk"><strong data-stat="luchadores" th:text="${stats.luchadores}">0</strong><span>Luchadores</span></div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="cifra-mk"><strong data-stat="arenas" th:text="${stats.arenas}">0</strong><span>Arenas</span></div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="cifra-mk"><strong data-stat="torneos" th:text="${stats.torneosActivos}">0</strong><span>Torneos activos</span></div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="cifra-mk"><strong data-stat="combates" th:text="${stats.combatesJugados}">0</strong><span>Combates jugados</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="destacados" class="seccion-mk seccion-alterna" aria-labelledby="destacados-titulo">
+    <div class="container">
+      <h2 id="destacados-titulo" class="h3 mb-4">Luchadores destacados</h2>
+      <div class="row g-3">
+        <div class="col-md-6 col-lg-3" th:each="d : ${destacados}">
+          <article class="card card-mk card-destacado" data-destacado>
+            <div class="card-body">
+              <h3 class="h5 mb-1" th:text="${d.nombre}">Luchador</h3>
+              <p class="text-muted mb-2" th:text="${d.estilo}">Estilo</p>
+              <p class="mb-0"><strong th:text="${d.victorias}">0</strong> victorias</p>
+            </div>
+          </article>
+        </div>
+      </div>
+      <div class="estado-vacio mt-3" th:if="${destacados.isEmpty()}">
+        Todavía no hay combates finalizados. Cuando se cierre el primero, aquí aparecerán los luchadores con más victorias.
+      </div>
+    </div>
+  </section>
+
+  <section id="proximos" class="seccion-mk" aria-labelledby="proximos-titulo">
+    <div class="container">
+      <h2 id="proximos-titulo" class="h3 mb-4">Próximos torneos</h2>
+      <div class="row g-3">
+        <div class="col-md-6 col-lg-4" th:each="t : ${proximos}">
+          <article class="card card-mk" data-torneo>
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <h3 class="h5 mb-1"><a th:href="@{/torneos/{id}(id=${t.id})}" th:text="${t.nombre}">Torneo</a></h3>
+                <span class="badge bg-secondary" th:text="${t.estado}">ABIERTO</span>
+              </div>
+              <p class="text-muted mb-1" th:text="${t.formato.etiqueta}">Formato</p>
+              <p class="mb-1">
+                <span class="fw-semibold">Fecha:</span>
+                <span th:if="${t.fechaInicio != null}" th:text="${#temporals.format(t.fechaInicio, 'dd/MM/yyyy')}">01/01/2027</span>
+                <span th:unless="${t.fechaInicio != null}">Por confirmar</span>
+              </p>
+              <p class="mb-1"><span class="fw-semibold">Arena:</span>
+                <span th:text="${t.arena != null ? t.arena.nombre : 'Por confirmar'}">Arena</span></p>
+              <p class="mb-0"><span class="fw-semibold">Cupos disponibles:</span>
+                <span data-cupos th:text="${(t.cupoMax - (cupos.get(t.id) == null ? 0 : cupos.get(t.id))) + ' de ' + t.cupoMax}">6 de 16</span></p>
+            </div>
+          </article>
+        </div>
+      </div>
+      <div class="estado-vacio mt-3" th:if="${proximos.isEmpty()}">
+        No hay torneos programados por ahora. El Organizador puede crear el siguiente desde su panel.
+      </div>
+    </div>
+  </section>
+
+  <section id="como-funciona" class="seccion-mk seccion-alterna" aria-labelledby="como-titulo">
+    <div class="container">
+      <h2 id="como-titulo" class="h3 mb-4">Cómo funciona</h2>
+      <div class="row g-3">
+        <div class="col-md-4">
+          <div class="paso-mk p-3" data-paso>
+            <span class="numero">1</span>
+            <h3 class="h5 mt-2">Elige tu luchador</h3>
+            <p class="mb-0">Cada luchador tiene vida, ataque, defensa, velocidad y tres golpes: ligero, fuerte y especial.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="paso-mk p-3" data-paso>
+            <span class="numero">2</span>
+            <h3 class="h5 mt-2">Compite al mejor de tres</h3>
+            <p class="mb-0">El servidor calcula el daño y la energía de cada turno. Gana quien se lleve dos rondas.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="paso-mk p-3" data-paso>
+            <span class="numero">3</span>
+            <h3 class="h5 mt-2">Escala en el ranking</h3>
+            <p class="mb-0">Cada victoria suma 3 puntos. Los combates anulados por Moderación no cuentan.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="roles" class="seccion-mk" aria-labelledby="roles-titulo">
+    <div class="container">
+      <h2 id="roles-titulo" class="h3 mb-2">Cinco roles, una sola arena</h2>
+      <p class="text-muted mb-4">Cada persona entra con un rol y ve solo lo que le corresponde.</p>
+      <div class="row g-3">
+        <div class="col-md-6 col-lg-4" th:each="rol : ${roles}">
+          <article class="card card-mk card-rol" data-rol>
+            <div class="card-body">
+              <h3 class="h5" th:text="${rol.etiqueta}">Rol</h3>
+              <p class="mb-0" th:text="${rol.descripcion}">Descripción del rol.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ranking-combates" class="seccion-mk seccion-alterna" aria-labelledby="ranking-titulo">
+    <div class="container">
+      <h2 id="ranking-titulo" class="h3 mb-4">Top 5 y últimos combates</h2>
+      <div class="row g-4">
+        <div class="col-lg-5">
+          <div class="card card-mk">
+            <div class="card-body">
+              <h3 class="h5">Ranking general</h3>
+              <p class="small text-muted">3 puntos por victoria; sin combates anulados.</p>
+              <div class="tabla-responsive">
+                <table class="table table-sm align-middle mb-0">
+                  <thead><tr><th>#</th><th>Jugador</th><th>Victorias</th><th>Puntos</th></tr></thead>
+                  <tbody>
+                    <tr data-ranking th:each="r,s : ${top5}">
+                      <td th:text="${s.count}">1</td>
+                      <td th:text="${r[0]}">Jugador</td>
+                      <td th:text="${r[1]}">0</td>
+                      <td th:text="${r[1] * 3}">0</td>
+                    </tr>
+                    <tr th:if="${top5.isEmpty()}">
+                      <td colspan="4" class="text-muted">Aún no hay victorias registradas.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <div class="card card-mk">
+            <div class="card-body">
+              <h3 class="h5">Últimos combates finalizados</h3>
+              <div class="tabla-responsive">
+                <table class="table table-sm align-middle mb-0">
+                  <thead><tr><th>Jugador</th><th>Luchador</th><th>Rival</th><th>Marcador</th></tr></thead>
+                  <tbody>
+                    <tr data-combate th:each="c : ${ultimos}">
+                      <td th:text="${c.jugador.nombre}">Jugador</td>
+                      <td th:text="${c.luchador.nombre}">Luchador</td>
+                      <td th:text="${c.oponente.nombre}">Rival</td>
+                      <td th:text="${c.victoriasJugador + ' - ' + c.victoriasOponente}">2 - 1</td>
+                    </tr>
+                    <tr th:if="${ultimos.isEmpty()}">
+                      <td colspan="4" class="text-muted">Todavía no hay combates finalizados.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cta" class="seccion-mk" aria-labelledby="cta-titulo">
+    <div class="container">
+      <div class="card card-mk">
+        <div class="card-body p-4 p-lg-5 text-center">
+          <h2 id="cta-titulo" class="h3">La próxima ronda puede ser tuya</h2>
+          <p class="text-muted mb-4">Ingresa con tu cuenta, revisa el catálogo y empieza a competir.</p>
+          <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a class="btn btn-danger btn-lg" sec:authorize="!isAuthenticated()" th:href="@{/login}">Ingresar</a>
+            <a class="btn btn-outline-dark btn-lg" sec:authorize="isAuthenticated()" th:href="@{/arena}">Ir a la arena</a>
+            <a class="btn btn-outline-dark btn-lg" th:href="@{/torneos}">Ver torneos</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

@@ -1,22 +1,126 @@
-<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"><head th:replace="~{fragments :: head('Torneos')}"></head><body><nav th:replace="~{fragments :: nav}"></nav><main class="container pb-5"><div th:replace="~{fragments :: flash}"></div>
-<h3>Torneos</h3>
-<p class="text-muted">Formatos inspirados en los usados en fighting games y esports: eliminación simple, doble eliminación y todos contra todos.</p>
-<ul class="list-group mb-4">
-  <li class="list-group-item" th:each="t : ${torneos}">
-    <a th:href="@{/torneos/{id}(id=${t.id})}" th:text="${t.nombre}"></a>
-    <span class="badge bg-info text-dark" th:text="${t.formato.etiqueta}"></span>
-    <span class="badge bg-secondary" th:text="${t.estado}"></span>
-    <div class="small text-muted" th:if="${t.descripcion != null and !t.descripcion.isEmpty()}" th:text="${t.descripcion}"></div>
-  </li>
-  <li class="list-group-item text-muted" th:if="${torneos.isEmpty()}">Todavía no hay torneos.</li>
-</ul>
-<form sec:authorize="hasRole('ORGANIZADOR')" th:action="@{/torneos}" method="post" class="row g-2">
-  <div class="col-md-4"><input class="form-control" name="nombre" placeholder="Nombre del torneo" required></div>
-  <div class="col-md-3"><select class="form-select" name="formato">
-    <option th:each="f : ${formatos}" th:value="${f}" th:text="${f.etiqueta}"
-            th:selected="${f.name() == 'ELIMINACION_SIMPLE'}"></option>
-  </select></div>
-  <div class="col-md-3"><input class="form-control" name="descripcion" placeholder="Descripción (opcional)"></div>
-  <div class="col-md-2"><button class="btn btn-danger w-100">Crear</button></div>
-</form>
-</main></body></html>
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Torneos')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main id="contenido" class="container pb-5">
+  <div th:replace="~{fragments :: flash}"></div>
+  <h1 class="h3 mb-1">Torneos</h1>
+  <p class="text-muted">Eliminación simple, doble eliminación y todos contra todos. Cada torneo muestra su fecha, arena y cupo.</p>
+
+  <form method="get" th:action="@{/torneos}" class="row g-2 align-items-end mb-3" role="search">
+    <div class="col-md-5">
+      <label class="form-label small" for="q">Buscar por nombre</label>
+      <input class="form-control" id="q" name="q" type="search" th:value="${q}" placeholder="Ej. Copa">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small" for="estado">Estado</label>
+      <select class="form-select" id="estado" name="estado">
+        <option value="" th:selected="${estado == null}">Todos</option>
+        <option th:each="e : ${estados}" th:value="${e}" th:text="${e}"
+                th:selected="${estado != null and estado.name() == e.name()}"></option>
+      </select>
+    </div>
+    <div class="col-md-4 d-flex gap-2">
+      <button class="btn btn-danger flex-grow-1">Filtrar</button>
+      <a class="btn btn-outline-dark" th:href="@{/torneos}">Limpiar</a>
+    </div>
+  </form>
+
+  <p class="small text-muted" th:text="${total} + ' torneos encontrados'">0 torneos encontrados</p>
+
+  <div class="list-group mb-4">
+    <article class="list-group-item" data-torneo th:each="t : ${torneos}">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <div>
+          <h2 class="h5 mb-1"><a th:href="@{/torneos/{id}(id=${t.id})}" th:text="${t.nombre}">Torneo</a></h2>
+          <p class="text-muted small mb-1" th:if="${t.descripcion != null and !t.descripcion.isEmpty()}" th:text="${t.descripcion}"></p>
+          <p class="small mb-0">
+            <span class="badge bg-info text-dark" th:text="${t.formato.etiqueta}">Formato</span>
+            <span class="badge bg-secondary" th:text="${t.estado}">ABIERTO</span>
+            <span class="ms-2">Fecha:
+              <span th:if="${t.fechaInicio != null}" th:text="${#temporals.format(t.fechaInicio, 'dd/MM/yyyy')}">01/01/2027</span>
+              <span th:unless="${t.fechaInicio != null}">Por confirmar</span>
+            </span>
+            <span class="ms-2">Arena: <span th:text="${t.arena != null ? t.arena.nombre : 'Por confirmar'}">Arena</span></span>
+            <span class="ms-2">Cupo: <span th:text="${t.cupoMax}">16</span></span>
+          </p>
+        </div>
+        <a class="btn btn-sm btn-outline-dark" th:href="@{/torneos/{id}(id=${t.id})}">Ver detalle</a>
+      </div>
+    </article>
+    <div class="list-group-item" th:if="${torneos.isEmpty()}">
+      <div class="estado-vacio">No hay torneos que coincidan con el filtro. El Organizador puede crear uno nuevo.</div>
+    </div>
+  </div>
+
+  <nav aria-label="Paginación de torneos" th:if="${totalPaginas > 1}">
+    <ul class="pagination paginacion-mk flex-wrap">
+      <li class="page-item" th:classappend="${page <= 1} ? 'disabled'">
+        <a class="page-link" th:href="@{/torneos(page=${page - 1},q=${q},estado=${estado})}">Anterior</a>
+      </li>
+      <li class="page-item" th:each="i : ${#numbers.sequence(1, totalPaginas)}" th:classappend="${i == page} ? 'active'">
+        <a class="page-link" th:href="@{/torneos(page=${i},q=${q},estado=${estado})}" th:text="${i}">1</a>
+      </li>
+      <li class="page-item" th:classappend="${page >= totalPaginas} ? 'disabled'">
+        <a class="page-link" th:href="@{/torneos(page=${page + 1},q=${q},estado=${estado})}">Siguiente</a>
+      </li>
+    </ul>
+  </nav>
+
+  <section sec:authorize="hasRole('ORGANIZADOR')" class="mt-4">
+    <h2 class="h5">Nuevo torneo</h2>
+    <form th:action="@{/torneos}" method="post" class="row g-2">
+      <div class="col-md-4">
+        <label class="form-label small" for="torneo-nombre">Nombre</label>
+        <input class="form-control" id="torneo-nombre" name="nombre" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small" for="torneo-formato">Formato</label>
+        <select class="form-select" id="torneo-formato" name="formato">
+          <option th:each="f : ${formatos}" th:value="${f}" th:text="${f.etiqueta}"
+                  th:selected="${f.name() == 'ELIMINACION_SIMPLE'}"></option>
+        </select>
+      </div>
+      <div class="col-md-5">
+        <label class="form-label small" for="torneo-descripcion">Descripción</label>
+        <input class="form-control" id="torneo-descripcion" name="descripcion">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small" for="torneo-fecha">Fecha de inicio</label>
+        <input class="form-control" id="torneo-fecha" name="fechaInicio" type="date">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small" for="torneo-arena">Arena</label>
+        <select class="form-select" id="torneo-arena" name="arenaId">
+          <option value="">Por confirmar</option>
+          <option th:each="a : ${arenas}" th:value="${a.id}" th:text="${a.nombre}"></option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small" for="torneo-cupo">Cupo (2–128)</label>
+        <input class="form-control" id="torneo-cupo" name="cupoMax" type="number" min="2" max="128" value="16">
+      </div>
+      <div class="col-md-3 d-flex align-items-end"><button class="btn btn-danger w-100">Crear</button></div>
+    </form>
+  </section>
+
+  <details sec:authorize="hasAnyRole('ORGANIZADOR','ADMINISTRADOR')" class="mt-4">
+    <summary class="fw-semibold">Importar torneos desde CSV</summary>
+    <form th:action="@{/importar/torneos}" method="post" enctype="multipart/form-data" class="row g-2 mt-2">
+      <div class="col-md-5">
+        <label class="form-label small" for="csv-torneos">Archivo CSV</label>
+        <input class="form-control" id="csv-torneos" name="archivo" type="file" accept=".csv,text/csv" required>
+      </div>
+      <div class="col-md-3 d-flex align-items-end"><button class="btn btn-outline-danger w-100">Importar todo o nada</button></div>
+      <div class="col-12">
+        <p class="small text-muted mb-1">Columnas: nombre,descripcion,formato,fecha_inicio,arena,cupo_max (la arena debe existir)</p>
+        <pre class="small bg-white border rounded p-2 mb-0">nombre,descripcion,formato,fecha_inicio,arena,cupo_max
+Copa Otoño,Torneo de prueba,ROUND_ROBIN,2027-01-15,Coliseo Umbra,16</pre>
+      </div>
+    </form>
+  </details>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

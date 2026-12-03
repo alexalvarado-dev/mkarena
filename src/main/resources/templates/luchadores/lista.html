@@ -1,15 +1,119 @@
-<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"><head th:replace="~{fragments :: head('Luchadores')}"></head><body><nav th:replace="~{fragments :: nav}"></nav><main class="container pb-5"><div th:replace="~{fragments :: flash}"></div>
-<h3>Luchadores</h3>
-<table class="table"><tr><th>Nombre</th><th>Vida</th><th>Ataque</th><th>Defensa</th><th>Velocidad</th></tr>
-<tr th:each="l : ${luchadores}"><td><a th:href="@{/luchadores/{id}(id=${l.id})}" th:text="${l.nombre}"></a></td>
-<td th:text="${l.vida}"></td><td th:text="${l.ataque}"></td><td th:text="${l.defensa}"></td><td th:text="${l.velocidad}"></td></tr></table>
-<form sec:authorize="hasRole('DISENADOR')" th:action="@{/luchadores}" method="post" class="row g-2">
-  <h5>Nuevo luchador</h5>
-  <div class="col-md-3"><input class="form-control" name="nombre" placeholder="Nombre" required></div>
-  <div class="col-md-1"><input class="form-control" name="vida" type="number" min="1" placeholder="Vida" required></div>
-  <div class="col-md-1"><input class="form-control" name="ataque" type="number" min="1" placeholder="Atq" required></div>
-  <div class="col-md-1"><input class="form-control" name="defensa" type="number" min="1" placeholder="Def" required></div>
-  <div class="col-md-1"><input class="form-control" name="velocidad" type="number" min="1" placeholder="Vel" required></div>
-  <div class="col-md-3"><input class="form-control" name="descripcion" placeholder="Descripción"></div>
-  <div class="col-md-2"><button class="btn btn-danger w-100">Crear</button></div></form>
-</main></body></html>
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Luchadores')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main id="contenido" class="container pb-5">
+  <div th:replace="~{fragments :: flash}"></div>
+  <h1 class="h3 mb-1">Luchadores</h1>
+  <p class="text-muted">Busca por nombre, filtra por estilo y consulta la ficha de cada luchador.</p>
+
+  <form method="get" th:action="@{/luchadores}" class="row g-2 align-items-end mb-3" role="search">
+    <div class="col-md-5">
+      <label class="form-label small" for="q">Buscar por nombre</label>
+      <input class="form-control" id="q" name="q" type="search" th:value="${q}" placeholder="Ej. Kael">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label small" for="estilo">Filtrar por estilo</label>
+      <select class="form-select" id="estilo" name="estilo">
+        <option value="">Todos los estilos</option>
+        <option th:each="e : ${estilos}" th:value="${e}" th:text="${e}" th:selected="${e == estilo}"></option>
+      </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button class="btn btn-danger flex-grow-1">Filtrar</button>
+      <a class="btn btn-outline-dark" th:href="@{/luchadores}">Limpiar</a>
+    </div>
+  </form>
+
+  <p class="small text-muted" th:text="${total} + ' luchadores encontrados'">0 luchadores encontrados</p>
+
+  <div class="tabla-responsive">
+    <table class="table table-striped align-middle">
+      <thead><tr><th>Nombre</th><th>Estilo</th><th>Vida</th><th>Ataque</th><th>Defensa</th><th>Velocidad</th></tr></thead>
+      <tbody>
+        <tr data-luchador th:each="l : ${luchadores}">
+          <td><a th:href="@{/luchadores/{id}(id=${l.id})}" th:text="${l.nombre}">Luchador</a></td>
+          <td><span class="badge bg-dark" th:text="${l.estilo}">Estilo</span></td>
+          <td th:text="${l.vida}">100</td>
+          <td th:text="${l.ataque}">10</td>
+          <td th:text="${l.defensa}">10</td>
+          <td th:text="${l.velocidad}">10</td>
+        </tr>
+        <tr th:if="${luchadores.isEmpty()}">
+          <td colspan="6"><div class="estado-vacio">No hay luchadores que coincidan con la búsqueda. Prueba con otro nombre o estilo.</div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <nav aria-label="Paginación de luchadores" th:if="${totalPaginas > 1}">
+    <ul class="pagination paginacion-mk flex-wrap">
+      <li class="page-item" th:classappend="${page <= 1} ? 'disabled'">
+        <a class="page-link" th:href="@{/luchadores(page=${page - 1},q=${q},estilo=${estilo},size=${size})}">Anterior</a>
+      </li>
+      <li class="page-item" th:each="i : ${#numbers.sequence(1, totalPaginas)}" th:classappend="${i == page} ? 'active'">
+        <a class="page-link" th:href="@{/luchadores(page=${i},q=${q},estilo=${estilo},size=${size})}" th:text="${i}">1</a>
+      </li>
+      <li class="page-item" th:classappend="${page >= totalPaginas} ? 'disabled'">
+        <a class="page-link" th:href="@{/luchadores(page=${page + 1},q=${q},estilo=${estilo},size=${size})}">Siguiente</a>
+      </li>
+    </ul>
+  </nav>
+
+  <section sec:authorize="hasRole('DISENADOR')" class="mt-4">
+    <h2 class="h5">Nuevo luchador</h2>
+    <form th:action="@{/luchadores}" method="post" class="row g-2">
+      <div class="col-md-3">
+        <label class="form-label small" for="nuevo-nombre">Nombre</label>
+        <input class="form-control" id="nuevo-nombre" name="nombre" required>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small" for="nuevo-estilo">Estilo</label>
+        <input class="form-control" id="nuevo-estilo" name="estilo" value="Equilibrado" maxlength="40">
+      </div>
+      <div class="col-6 col-md-1">
+        <label class="form-label small" for="nuevo-vida">Vida</label>
+        <input class="form-control" id="nuevo-vida" name="vida" type="number" min="1" required>
+      </div>
+      <div class="col-6 col-md-1">
+        <label class="form-label small" for="nuevo-ataque">Ataque</label>
+        <input class="form-control" id="nuevo-ataque" name="ataque" type="number" min="1" required>
+      </div>
+      <div class="col-6 col-md-1">
+        <label class="form-label small" for="nuevo-defensa">Defensa</label>
+        <input class="form-control" id="nuevo-defensa" name="defensa" type="number" min="1" required>
+      </div>
+      <div class="col-6 col-md-1">
+        <label class="form-label small" for="nuevo-velocidad">Velocidad</label>
+        <input class="form-control" id="nuevo-velocidad" name="velocidad" type="number" min="1" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small" for="nuevo-descripcion">Descripción</label>
+        <input class="form-control" id="nuevo-descripcion" name="descripcion">
+      </div>
+      <div class="col-md-2 d-flex align-items-end">
+        <button class="btn btn-danger w-100">Crear</button>
+      </div>
+    </form>
+  </section>
+
+  <details sec:authorize="hasAnyRole('DISENADOR','ADMINISTRADOR')" class="mt-4">
+    <summary class="fw-semibold">Importar luchadores desde CSV</summary>
+    <form th:action="@{/importar/luchadores}" method="post" enctype="multipart/form-data" class="row g-2 mt-2">
+      <div class="col-md-5">
+        <label class="form-label small" for="csv-luchadores">Archivo CSV (máx. 2 MB y 500 filas)</label>
+        <input class="form-control" id="csv-luchadores" name="archivo" type="file" accept=".csv,text/csv" required>
+      </div>
+      <div class="col-md-3 d-flex align-items-end"><button class="btn btn-outline-danger w-100">Importar todo o nada</button></div>
+      <div class="col-12">
+        <p class="small text-muted mb-1">Columnas: nombre,estilo,vida,ataque,defensa,velocidad,ligero,fuerte,especial,descripcion</p>
+        <pre class="small bg-white border rounded p-2 mb-0">nombre,estilo,vida,ataque,defensa,velocidad,ligero,fuerte,especial,descripcion
+Kael Vandor,Bruiser,110,13,8,7,9,17,28,Forjado entre ceniza</pre>
+      </div>
+    </form>
+  </details>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

@@ -37,9 +37,13 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain chain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(a -> a
-                .requestMatchers("/login", "/webjars/**", "/", "/ranking", "/salud").permitAll()
-                .requestMatchers(HttpMethod.GET, "/luchadores", "/luchadores/*", "/arenas",
-                        "/torneos", "/torneos/*").permitAll()
+                .requestMatchers("/login", "/webjars/**", "/css/**", "/error",
+                        "/", "/arena", "/ranking", "/salud").permitAll()
+                .requestMatchers(HttpMethod.GET, "/luchadores/**", "/arenas/**", "/torneos/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/importar/luchadores", "/importar/arenas")
+                    .hasAnyRole("DISENADOR", "ADMINISTRADOR")
+                .requestMatchers(HttpMethod.POST, "/importar/torneos")
+                    .hasAnyRole("ORGANIZADOR", "ADMINISTRADOR")
                 .requestMatchers(HttpMethod.POST, "/luchadores", "/luchadores/*/movimientos", "/arenas")
                     .hasRole("DISENADOR")
                 .requestMatchers(HttpMethod.POST, "/torneos", "/torneos/*/inscripciones", "/torneos/*/cerrar")

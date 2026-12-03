@@ -1,8 +1,81 @@
-<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"><head th:replace="~{fragments :: head('Arenas')}"></head><body><nav th:replace="~{fragments :: nav}"></nav><main class="container pb-5"><div th:replace="~{fragments :: flash}"></div>
-<h3>Arenas</h3>
-<ul class="list-group mb-3"><li class="list-group-item" th:each="a : ${arenas}"><b th:text="${a.nombre}"></b> — <span th:text="${a.descripcion}"></span></li></ul>
-<form sec:authorize="hasRole('DISENADOR')" th:action="@{/arenas}" method="post" class="row g-2">
-  <div class="col-md-4"><input class="form-control" name="nombre" placeholder="Nombre" required></div>
-  <div class="col-md-6"><input class="form-control" name="descripcion" placeholder="Descripción"></div>
-  <div class="col-md-2"><button class="btn btn-danger w-100">Crear</button></div></form>
-</main></body></html>
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Arenas')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main id="contenido" class="container pb-5">
+  <div th:replace="~{fragments :: flash}"></div>
+  <h1 class="h3 mb-1">Arenas</h1>
+  <p class="text-muted">Escenarios donde se disputan los combates.</p>
+
+  <form method="get" th:action="@{/arenas}" class="row g-2 align-items-end mb-3" role="search">
+    <div class="col-md-8">
+      <label class="form-label small" for="q">Buscar arena</label>
+      <input class="form-control" id="q" name="q" type="search" th:value="${q}" placeholder="Ej. Coliseo">
+    </div>
+    <div class="col-md-4 d-flex gap-2">
+      <button class="btn btn-danger flex-grow-1">Buscar</button>
+      <a class="btn btn-outline-dark" th:href="@{/arenas}">Limpiar</a>
+    </div>
+  </form>
+
+  <p class="small text-muted" th:text="${total} + ' arenas encontradas'">0 arenas encontradas</p>
+
+  <ul class="list-group mb-3">
+    <li class="list-group-item" data-arena th:each="a : ${arenas}">
+      <a class="fw-semibold" th:href="@{/arenas/{id}(id=${a.id})}" th:text="${a.nombre}">Arena</a>
+      <span class="text-muted" th:if="${a.descripcion != null and !a.descripcion.isEmpty()}" th:text="' — ' + ${a.descripcion}"></span>
+    </li>
+    <li class="list-group-item" th:if="${arenas.isEmpty()}">
+      <div class="estado-vacio">No hay arenas que coincidan con la búsqueda. Puedes crear una nueva si eres Diseñador.</div>
+    </li>
+  </ul>
+
+  <nav aria-label="Paginación de arenas" th:if="${totalPaginas > 1}">
+    <ul class="pagination paginacion-mk flex-wrap">
+      <li class="page-item" th:classappend="${page <= 1} ? 'disabled'">
+        <a class="page-link" th:href="@{/arenas(page=${page - 1},q=${q})}">Anterior</a>
+      </li>
+      <li class="page-item" th:each="i : ${#numbers.sequence(1, totalPaginas)}" th:classappend="${i == page} ? 'active'">
+        <a class="page-link" th:href="@{/arenas(page=${i},q=${q})}" th:text="${i}">1</a>
+      </li>
+      <li class="page-item" th:classappend="${page >= totalPaginas} ? 'disabled'">
+        <a class="page-link" th:href="@{/arenas(page=${page + 1},q=${q})}">Siguiente</a>
+      </li>
+    </ul>
+  </nav>
+
+  <section sec:authorize="hasRole('DISENADOR')" class="mt-4">
+    <h2 class="h5">Nueva arena</h2>
+    <form th:action="@{/arenas}" method="post" class="row g-2">
+      <div class="col-md-4">
+        <label class="form-label small" for="arena-nombre">Nombre</label>
+        <input class="form-control" id="arena-nombre" name="nombre" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label small" for="arena-descripcion">Descripción</label>
+        <input class="form-control" id="arena-descripcion" name="descripcion">
+      </div>
+      <div class="col-md-2 d-flex align-items-end"><button class="btn btn-danger w-100">Crear</button></div>
+    </form>
+  </section>
+
+  <details sec:authorize="hasAnyRole('DISENADOR','ADMINISTRADOR')" class="mt-4">
+    <summary class="fw-semibold">Importar arenas desde CSV</summary>
+    <form th:action="@{/importar/arenas}" method="post" enctype="multipart/form-data" class="row g-2 mt-2">
+      <div class="col-md-5">
+        <label class="form-label small" for="csv-arenas">Archivo CSV</label>
+        <input class="form-control" id="csv-arenas" name="archivo" type="file" accept=".csv,text/csv" required>
+      </div>
+      <div class="col-md-3 d-flex align-items-end"><button class="btn btn-outline-danger w-100">Importar todo o nada</button></div>
+      <div class="col-12">
+        <p class="small text-muted mb-1">Columnas: nombre,descripcion</p>
+        <pre class="small bg-white border rounded p-2 mb-0">nombre,descripcion
+Coliseo Umbra,Anfiteatro de piedra negra</pre>
+      </div>
+    </form>
+  </details>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

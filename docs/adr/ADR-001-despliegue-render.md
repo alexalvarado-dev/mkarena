@@ -1,6 +1,6 @@
 # ADR-001 — Despliegue en Render con Docker y PostgreSQL administrado
 
-- **Estado:** Aceptado (pendiente validación en entorno real Render)
+- **Estado:** Aceptado y validado en Render el 2026-12-02 (`/salud` 200, login y Flyway OK)
 - **Fecha:** 2026-12-02
 - **Decisores:** Equipo MKArena (Developers) / Aprobación PO pendiente
 - **IDs relacionados:** PRO-MKA-001..004, NFR/infra (a detallar en spec), RSK-MKA-003

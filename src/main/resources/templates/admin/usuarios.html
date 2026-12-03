@@ -1,4 +1,4 @@
-<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"><head th:replace="~{fragments :: head('Usuarios')}"></head><body><nav th:replace="~{fragments :: nav}"></nav><main class="container pb-5"><div th:replace="~{fragments :: flash}"></div>
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"><head th:replace="~{fragments :: head('Usuarios')}"></head><body><nav th:replace="~{fragments :: nav}"></nav><main id="contenido" class="container pb-5"><div th:replace="~{fragments :: flash}"></div>
 <h3>Usuarios</h3>
 <form th:action="@{/admin/usuarios}" method="post" class="row g-2 mb-4">
   <div class="col-md-3"><input class="form-control" name="nombre" placeholder="Nombre" required></div>

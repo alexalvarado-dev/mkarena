@@ -1,5 +1,9 @@
 # Sprint 2 · Guía de ejecución y verificación en MySQL local
 
+> **Documento histórico (MySQL).** Desde 2026-12-02 la guía vigente usa PostgreSQL 16 local (Docker
+> Compose) y Render; ver `README.md`, `docs/sdd/specs/001-mkarena/plan.md` y `ADR-001`. Este archivo se
+> conserva por trazabilidad académica.
+
 > Motor único: **MySQL 8 / MariaDB 10.4+**. Prohibidos H2, MongoDB y PostgreSQL. El historial es solo lectura (GET).
 
 ## 1. Preparar MySQL

@@ -1,17 +1,17 @@
 # Constitution — MKArena
 
-> **Estado:** Borrador v0.1 — pendiente aprobación Puerta 0 por el PO.  
-> Este documento establece principios y restricciones innegociables. No contradice los artefactos existentes en `docs/01-*.md` a `docs/04-*.md`; la migración a PostgreSQL/Render se registra como decisión técnica en ADR.
+> **Estado:** Aprobado v1.0 — Puerta 0 aprobada por el PO el 2026-12-02.  
+> Este documento establece principios y restricciones innegociables. Los artefactos históricos `docs/01-*.md` a `docs/04-*.md` quedan superados por esta constitución y por `docs/sdd/specs/001-mkarena/spec.md`; la migración a PostgreSQL/Render se registra en `ADR-001`.
 
 ## Metadatos
 | Campo | Valor |
 |---|---|
 | ID | CONST-MKA-001 |
-| Versión | v0.1 |
-| Estado | Borrador — pendiente Puerta 0 |
+| Versión | v1.0 |
+| Estado | Aprobado — Puerta 0 |
 | Fecha | 2026-12-02 |
 | Autor | Equipo de ingeniería (Developers, SDD/Scrum) |
-| Aprobador (PO) | [PENDIENTE] |
+| Aprobador (PO) | Usuario (PO del curso) — aprobación registrada 2026-12-02 |
 
 ## Principios
 - **PR-MKA-001 Spec primero**: el qué/porqué en spec; el cómo en plan.
@@ -37,8 +37,9 @@ Java + Spring Boot + Spring MVC (servlet interno), Thymeleaf, Bootstrap, JPA/Hib
 |---|---|---|---|
 | RSK-MKA-001 | Aclaración | `[NECESITA ACLARACIÓN]` Confirmar dominio/alcance final de MKArena con el PO. | Abierto |
 | RSK-MKA-002 | Aclaración | `[NECESITA ACLARACIÓN]` Confirmar lista cerrada de APIs no REST aceptables con el profesor. | Abierto |
-| RSK-MKA-003 | Decisión | Migración MySQL→PostgreSQL confirmada por el usuario para despliegue Render; documentar en ADR. | En curso |
+| RSK-MKA-003 | Decisión | Migración MySQL→PostgreSQL confirmada por el usuario para despliegue Render; documentada en `ADR-001` y `ADR-003`. | Cerrado |
 
 ## Sugerencias para el PO
-- SUG-MKA-001: Aprobar Puerta 0 y confirmar alcance funcional del Sprint 1.
-- SUG-MKA-002: Confirmar si se mantiene el dominio actual (combates/torneos/luchadores) como alcance de MKArena.
+- SUG-MKA-001: Puerta 0 aprobada el 2026-12-02; alcance del Sprint 1 confirmado.
+- SUG-MKA-002: Dominio actual (combates/torneos/luchadores) confirmado como alcance de MKArena.
+- SUG-MKA-003: Aprobar las Puertas 1–3 (`spec.md`, `plan.md`, `tasks.md`) antes de iniciar el Sprint 1.

@@ -1,5 +1,9 @@
 # MK Arena — Especificación SDD (fuente de verdad)
 
+> **Documento histórico (MySQL).** Desde 2026-12-02 la fuente de verdad es
+> `docs/sdd/specs/001-mkarena/spec.md` (PostgreSQL 16, ADR-001/ADR-003). Este archivo se conserva por
+> trazabilidad académica; sus requisitos MySQL quedan superados por la spec vigente.
+
 > Sprint 2 · Motor de Combate. Todo cambio de código debe estar descrito aquí primero (CR-00x) y aprobado por el PO.
 
 ## Fase 0 · Constitución (principios)

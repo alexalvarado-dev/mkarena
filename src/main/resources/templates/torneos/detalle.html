@@ -1,45 +1,114 @@
-<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"><head th:replace="~{fragments :: head('Torneo')}"></head><body><nav th:replace="~{fragments :: nav}"></nav><main class="container pb-5"><div th:replace="~{fragments :: flash}"></div>
-<h3 th:text="${t.nombre}"></h3>
-<span class="badge bg-info text-dark" th:text="${t.formato.etiqueta}"></span>
-<span class="badge bg-secondary" th:text="${t.estado}"></span>
-<p class="text-muted mt-2" th:if="${t.descripcion != null and !t.descripcion.isEmpty()}" th:text="${t.descripcion}"></p>
-<p class="small" th:text="${t.formato.reglas}"></p>
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Torneo')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main id="contenido" class="container pb-5">
+  <div th:replace="~{fragments :: flash}"></div>
 
-<div class="row mt-3">
-  <div class="col-md-4"><h5>Inscritos</h5>
-    <p class="small text-muted"><span th:text="${participantes}"></span> participantes ·
-       <span th:text="${partidosPrevistos}"></span> combates previstos en la fase final.</p>
-    <ul class="list-group mb-2"><li class="list-group-item" th:each="i : ${inscritos}" th:text="${i.jugador.nombre}"></li>
-      <li class="list-group-item text-muted" th:if="${inscritos.isEmpty()}">Sin inscritos todavía.</li></ul>
-    <div sec:authorize="hasRole('ORGANIZADOR')" th:if="${t.estado.name() == 'ABIERTO'}">
-      <form th:action="@{/torneos/{id}/inscripciones(id=${t.id})}" method="post" class="input-group mb-2">
-        <select class="form-select" name="jugadorId"><option th:each="j : ${jugadores}" th:value="${j.id}" th:text="${j.nombre}"></option></select>
-        <button class="btn btn-danger">Inscribir</button></form>
-      <form th:action="@{/torneos/{id}/cerrar(id=${t.id})}" method="post"><button class="btn btn-outline-dark btn-sm">Cerrar torneo</button></form>
+  <nav aria-label="Ruta de navegación" class="mb-2">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a th:href="@{/torneos}">Torneos</a></li>
+      <li class="breadcrumb-item active" aria-current="page" th:text="${t.nombre}">Torneo</li>
+    </ol>
+  </nav>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+    <div>
+      <h1 class="h3 mb-1" th:text="${t.nombre}">Torneo</h1>
+      <p class="mb-1">
+        <span class="badge bg-info text-dark" th:text="${t.formato.etiqueta}">Formato</span>
+        <span class="badge bg-secondary" th:text="${t.estado}">ABIERTO</span>
+      </p>
     </div>
+    <a class="btn btn-outline-dark btn-sm" th:href="@{/torneos}">Volver a torneos</a>
   </div>
 
-  <div class="col-md-4"><h5>Cuadro del torneo</h5>
-    <p class="small text-muted">Proyección por cabecera de serie (1 contra N, 2 contra N-1...). El resultado real se calcula en el servidor con los combates del torneo.</p>
-    <div th:if="${cuadro.isEmpty()}" class="alert alert-secondary py-2">Se necesitan al menos 2 inscritos para generar el cuadro.</div>
-    <div th:each="ronda : ${cuadro}" class="mb-3">
-      <h6 th:text="${ronda.nombre}"></h6>
-      <ul class="list-group list-group-sm">
-        <li class="list-group-item py-1 small" th:each="p : ${ronda.partidos}">
-          <span th:text="${p.a}"></span> <span class="text-muted">contra</span>
-          <span th:text="${p.isBye() ? 'descansa' : p.b}"></span>
+  <p class="text-muted mt-2" th:if="${t.descripcion != null and !t.descripcion.isEmpty()}" th:text="${t.descripcion}">Descripción.</p>
+  <p class="small" th:text="${t.formato.reglas}">Reglas del formato.</p>
+
+  <dl class="row small mb-4">
+    <dt class="col-sm-2">Fecha de inicio</dt>
+    <dd class="col-sm-4">
+      <span th:if="${t.fechaInicio != null}" th:text="${#temporals.format(t.fechaInicio, 'dd/MM/yyyy')}">01/01/2027</span>
+      <span th:unless="${t.fechaInicio != null}">Por confirmar</span>
+    </dd>
+    <dt class="col-sm-2">Arena</dt>
+    <dd class="col-sm-4" th:text="${t.arena != null ? t.arena.nombre : 'Por confirmar'}">Arena</dd>
+    <dt class="col-sm-2">Cupo máximo</dt>
+    <dd class="col-sm-4" th:text="${t.cupoMax}">16</dd>
+    <dt class="col-sm-2">Participantes</dt>
+    <dd class="col-sm-4" th:text="${participantes}">0</dd>
+  </dl>
+
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <h2 class="h5">Inscritos</h2>
+      <p class="small text-muted">
+        <span th:text="${participantes}">0</span> participantes ·
+        <span th:text="${partidosPrevistos}">0</span> combates previstos en la fase final.
+      </p>
+      <ul class="list-group mb-3">
+        <li class="list-group-item" th:each="i : ${inscritos}" th:text="${i.jugador.nombre}">Jugador</li>
+        <li class="list-group-item" th:if="${inscritos.isEmpty()}">
+          <div class="estado-vacio">Sin inscritos todavía. El Organizador puede inscribir jugadores.</div>
         </li>
       </ul>
+      <div sec:authorize="hasRole('ORGANIZADOR')" th:if="${t.estado.name() == 'ABIERTO'}">
+        <form th:action="@{/torneos/{id}/inscripciones(id=${t.id})}" method="post" class="input-group mb-2">
+          <label class="visually-hidden" for="jugador-id">Jugador a inscribir</label>
+          <select class="form-select" id="jugador-id" name="jugadorId">
+            <option th:each="j : ${jugadores}" th:value="${j.id}" th:text="${j.nombre}"></option>
+          </select>
+          <button class="btn btn-danger">Inscribir</button>
+        </form>
+        <form th:action="@{/torneos/{id}/cerrar(id=${t.id})}" method="post">
+          <button class="btn btn-outline-dark btn-sm">Cerrar torneo</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <h2 class="h5">Cuadro del torneo</h2>
+      <p class="small text-muted">Proyección por cabecera de serie (1 contra N, 2 contra N-1...). El resultado real se calcula en el servidor con los combates del torneo.</p>
+      <div th:if="${cuadro.isEmpty()}" class="estado-vacio">Se necesitan al menos 2 inscritos para generar el cuadro.</div>
+      <div th:each="ronda : ${cuadro}" class="mb-3">
+        <h3 class="h6" th:text="${ronda.nombre}">Ronda</h3>
+        <ul class="list-group">
+          <li class="list-group-item py-1 small" th:each="p : ${ronda.partidos}">
+            <span th:text="${p.a}"></span> <span class="text-muted">contra</span>
+            <span th:text="${p.isBye() ? 'descansa' : p.b}"></span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <h2 class="h5">Ranking del torneo</h2>
+      <p class="small text-muted">3 puntos por victoria; los combates anulados no suman.</p>
+      <div class="tabla-responsive">
+        <table class="table table-sm align-middle">
+          <thead><tr><th>#</th><th>Jugador</th><th>Victorias</th><th>Puntos</th></tr></thead>
+          <tbody>
+            <tr th:each="r,s : ${ranking}">
+              <td th:text="${s.count}">1</td>
+              <td th:text="${r[0]}">Jugador</td>
+              <td th:text="${r[1]}">0</td>
+              <td th:text="${r[1] * 3}">0</td>
+            </tr>
+            <tr th:if="${ranking.isEmpty()}">
+              <td colspan="4"><div class="estado-vacio">Sin resultados todavía.</div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 
-  <div class="col-md-4"><h5>Ranking del torneo</h5>
-    <p class="small text-muted">3 puntos por victoria; los combates anulados no suman.</p>
-    <table class="table table-sm"><tr><th>#</th><th>Jugador</th><th>Victorias</th><th>Puntos</th></tr>
-      <tr th:each="r,s : ${ranking}"><td th:text="${s.count}"></td><td th:text="${r[0]}"></td>
-          <td th:text="${r[1]}"></td><td th:text="${r[1] * 3}"></td></tr>
-      <tr th:if="${ranking.isEmpty()}"><td colspan="4" class="text-muted">Sin resultados todavía.</td></tr>
-    </table></div>
-</div>
-<p sec:authorize="hasRole('JUGADOR')"><a class="btn btn-outline-dark btn-sm" th:href="@{/combates/nuevo}">Jugar un combate de torneo</a></p>
-</main></body></html>
+  <p class="mt-4" sec:authorize="hasRole('JUGADOR')">
+    <a class="btn btn-outline-dark btn-sm" th:href="@{/combates/nuevo}">Jugar un combate de torneo</a>
+  </p>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

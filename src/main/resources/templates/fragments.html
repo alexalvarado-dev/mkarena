@@ -1,23 +1,79 @@
-<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:fragment="head(title)"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title th:text="${title} + ' · MK Arena'">MK Arena</title>
-<link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}"></head>
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title} + ' · MKArena'">MKArena</title>
+  <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+  <link rel="stylesheet" th:href="@{/css/mkarena.css}">
+  <script defer th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+</head>
 <body>
-<nav th:fragment="nav" class="navbar navbar-expand-lg navbar-dark bg-dark mb-4"><div class="container">
-  <a class="navbar-brand fw-bold text-danger" th:href="@{/}">MK ARENA</a>
-  <ul class="navbar-nav me-auto">
-    <li class="nav-item"><a class="nav-link" th:href="@{/luchadores}">Luchadores</a></li>
-    <li class="nav-item"><a class="nav-link" th:href="@{/arenas}">Arenas</a></li>
-    <li class="nav-item"><a class="nav-link" th:href="@{/torneos}">Torneos</a></li>
-    <li class="nav-item" sec:authorize="hasRole('JUGADOR')"><a class="nav-link" th:href="@{/combates}">Mis combates</a></li>
-    <li class="nav-item" sec:authorize="hasRole('DISENADOR')"><a class="nav-link" th:href="@{/balance}">Balance</a></li>
-    <li class="nav-item" sec:authorize="hasRole('MODERADOR')"><a class="nav-link" th:href="@{/moderacion}">Moderación</a></li>
-    <li class="nav-item" sec:authorize="hasRole('ADMINISTRADOR')"><a class="nav-link" th:href="@{/admin/usuarios}">Usuarios</a></li>
-    <li class="nav-item" sec:authorize="hasRole('ADMINISTRADOR')"><a class="nav-link" th:href="@{/auditoria}">Auditoría</a></li>
-  </ul>
-  <span class="navbar-text me-3" sec:authorize="isAuthenticated()" sec:authentication="name"></span>
-  <form th:action="@{/logout}" method="post" sec:authorize="isAuthenticated()"><button class="btn btn-outline-light btn-sm">Salir</button></form>
-  <a class="btn btn-danger btn-sm" th:href="@{/login}" sec:authorize="!isAuthenticated()">Ingresar</a>
-</div></nav>
-<div th:fragment="flash"><div class="alert alert-danger" th:if="${error}" th:text="${error}"></div><div class="alert alert-success" th:if="${ok}" th:text="${ok}"></div></div>
-</body></html>
+<a class="visually-hidden-focusable skip-link" href="#contenido">Saltar al contenido</a>
+
+<nav th:fragment="nav" class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Navegación principal">
+  <div class="container">
+    <a class="navbar-brand fw-bold text-danger" th:href="@{/}">MKArena</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navPrincipal"
+            aria-controls="navPrincipal" aria-expanded="false" aria-label="Abrir menú">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navPrincipal">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" th:href="@{/arena}">Arena</a></li>
+        <li class="nav-item"><a class="nav-link" th:href="@{/luchadores}">Luchadores</a></li>
+        <li class="nav-item"><a class="nav-link" th:href="@{/arenas}">Arenas</a></li>
+        <li class="nav-item"><a class="nav-link" th:href="@{/torneos}">Torneos</a></li>
+      </ul>
+      <ul class="navbar-nav align-items-lg-center gap-lg-2">
+        <li class="nav-item" sec:authorize="hasRole('ADMINISTRADOR')">
+          <a class="nav-link nav-panel" th:href="@{/admin/usuarios}">Mi panel</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasRole('JUGADOR')">
+          <a class="nav-link nav-panel" th:href="@{/combates}">Mi panel</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasRole('DISENADOR')">
+          <a class="nav-link nav-panel" th:href="@{/balance}">Mi panel</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasRole('ORGANIZADOR')">
+          <a class="nav-link nav-panel" th:href="@{/torneos}">Mi panel</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasRole('MODERADOR')">
+          <a class="nav-link nav-panel" th:href="@{/moderacion}">Mi panel</a>
+        </li>
+        <li class="nav-item" sec:authorize="isAuthenticated()">
+          <span class="navbar-text me-lg-2" sec:authentication="name"></span>
+        </li>
+        <li class="nav-item" sec:authorize="isAuthenticated()">
+          <form th:action="@{/logout}" method="post"><button class="btn btn-outline-light btn-sm">Salir</button></form>
+        </li>
+        <li class="nav-item" sec:authorize="!isAuthenticated()">
+          <a class="btn btn-danger btn-sm" th:href="@{/login}">Ingresar</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div th:fragment="flash" aria-live="polite">
+  <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+  <div class="alert alert-success" th:if="${ok}" th:text="${ok}"></div>
+  <div class="alert alert-danger" th:if="${errores != null and !errores.isEmpty()}">
+    <p class="fw-bold mb-1">No se guardó ninguna fila. Corrige estos errores:</p>
+    <ul class="mb-0">
+      <li th:each="e : ${errores}" th:text="${e}"></li>
+    </ul>
+  </div>
+</div>
+
+<footer th:fragment="footer" class="footer-mk mt-5 py-4">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <p class="mb-0 small">MKArena · Proyecto académico de Programación Java · Datos ficticios.</p>
+    <nav aria-label="Enlaces del proyecto" class="d-flex flex-wrap gap-3 small">
+      <a href="https://github.com/alexalvarado-dev/mkarena">Repositorio</a>
+      <a href="https://github.com/alexalvarado-dev/mkarena/blob/main/docs/sdd/specs/001-mkarena/spec.md">Especificación</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

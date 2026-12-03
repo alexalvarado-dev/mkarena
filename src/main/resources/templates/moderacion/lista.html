@@ -1,4 +1,4 @@
-<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"><head th:replace="~{fragments :: head('Moderación')}"></head><body><nav th:replace="~{fragments :: nav}"></nav><main class="container pb-5"><div th:replace="~{fragments :: flash}"></div>
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"><head th:replace="~{fragments :: head('Moderación')}"></head><body><nav th:replace="~{fragments :: nav}"></nav><main id="contenido" class="container pb-5"><div th:replace="~{fragments :: flash}"></div>
 <h3>Moderación de combates</h3>
 <table class="table table-sm"><tr><th>#</th><th>Jugador</th><th>Estado</th><th>Marcador</th><th>Anular (motivo obligatorio)</th></tr>
 <tr th:each="c : ${combates}"><td><a th:href="@{/combates/{id}(id=${c.id})}" th:text="${c.id}"></a></td><td th:text="${c.jugador.nombre}"></td><td th:text="${c.estado}"></td>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Resumen de la arena')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main id="contenido" class="container pb-5">
+  <div th:replace="~{fragments :: flash}"></div>
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <div>
+      <h1 class="h3 mb-1">Resumen de la arena</h1>
+      <p class="text-muted mb-0">Ranking general con 3 puntos por victoria y los últimos combates finalizados.</p>
+    </div>
+    <a class="btn btn-outline-dark btn-sm" th:href="@{/}">Volver a la landing</a>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="card card-mk">
+        <div class="card-body">
+          <h2 class="h5">Ranking general</h2>
+          <div class="tabla-responsive">
+            <table class="table table-sm align-middle mb-0">
+              <thead><tr><th>#</th><th>Jugador</th><th>Victorias</th><th>Puntos</th></tr></thead>
+              <tbody>
+                <tr data-ranking th:each="r,s : ${ranking}">
+                  <td th:text="${s.count}">1</td>
+                  <td th:text="${r[0]}">Jugador</td>
+                  <td th:text="${r[1]}">0</td>
+                  <td th:text="${r[1] * 3}">0</td>
+                </tr>
+                <tr th:if="${ranking.isEmpty()}">
+                  <td colspan="4"><div class="estado-vacio">Aún no hay combates finalizados. El ranking aparecerá cuando se cierre el primero.</div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="card card-mk">
+        <div class="card-body">
+          <h2 class="h5">Últimos combates finalizados</h2>
+          <div class="tabla-responsive">
+            <table class="table table-sm align-middle mb-0">
+              <thead><tr><th>Jugador</th><th>Luchador</th><th>Rival</th><th>Arena</th><th>Marcador</th></tr></thead>
+              <tbody>
+                <tr data-combate th:each="c : ${finalizados}">
+                  <td th:text="${c.jugador.nombre}">Jugador</td>
+                  <td th:text="${c.luchador.nombre}">Luchador</td>
+                  <td th:text="${c.oponente.nombre}">Rival</td>
+                  <td th:text="${c.arena.nombre}">Arena</td>
+                  <td th:text="${c.victoriasJugador + ' - ' + c.victoriasOponente}">2 - 1</td>
+                </tr>
+                <tr th:if="${finalizados.isEmpty()}">
+                  <td colspan="5"><div class="estado-vacio">Todavía no hay combates finalizados.</div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

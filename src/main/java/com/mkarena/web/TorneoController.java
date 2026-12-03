@@ -2,7 +2,13 @@ package com.mkarena.web;
 
 import com.mkarena.domain.*;
 import com.mkarena.repo.*;
+import java.time.LocalDate;
 import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -14,21 +20,40 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 @RequestMapping("/torneos")
 public class TorneoController {
+    private static final int TAMANO_PAGINA = 10;
+
     private final TorneoRepository torneos;
     private final InscripcionRepository inscripciones;
     private final UsuarioRepository usuarios;
     private final CombateRepository combates;
+    private final ArenaRepository arenas;
     private final AuditoriaRepository auditoria;
 
     public TorneoController(TorneoRepository t, InscripcionRepository i, UsuarioRepository u,
-                            CombateRepository c, AuditoriaRepository a) {
-        torneos = t; inscripciones = i; usuarios = u; combates = c; auditoria = a;
+                            CombateRepository c, ArenaRepository a, AuditoriaRepository au) {
+        torneos = t; inscripciones = i; usuarios = u; combates = c; arenas = a; auditoria = au;
     }
 
     @GetMapping
-    public String listar(Model m) {
-        m.addAttribute("torneos", torneos.findAllByOrderByIdDesc());
+    public String listar(@RequestParam(defaultValue = "") String q,
+                         @RequestParam(required = false) EstadoTorneo estado,
+                         @RequestParam(defaultValue = "1") int page,
+                         Model m) {
+        Pageable pagina = PageRequest.of(Math.max(1, page) - 1, TAMANO_PAGINA, Sort.by(Sort.Direction.DESC, "id"));
+        String busqueda = q == null ? "" : q.trim();
+        Page<Torneo> resultado = estado == null
+                ? torneos.findByNombreContainingIgnoreCase(busqueda, pagina)
+                : torneos.findByEstadoAndNombreContainingIgnoreCase(estado, busqueda, pagina);
+        m.addAttribute("pagina", resultado);
+        m.addAttribute("torneos", resultado.getContent());
+        m.addAttribute("q", busqueda);
+        m.addAttribute("estado", estado);
+        m.addAttribute("estados", EstadoTorneo.values());
         m.addAttribute("formatos", FormatoTorneo.values());
+        m.addAttribute("arenas", arenas.findAllByOrderByNombre());
+        m.addAttribute("page", resultado.getNumber() + 1);
+        m.addAttribute("totalPaginas", resultado.getTotalPages());
+        m.addAttribute("total", resultado.getTotalElements());
         return "torneos/lista";
     }
 
@@ -38,17 +63,30 @@ public class TorneoController {
     public String crear(@RequestParam String nombre,
                         @RequestParam(defaultValue = "ELIMINACION_SIMPLE") FormatoTorneo formato,
                         @RequestParam(required = false) String descripcion,
+                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaInicio,
+                        @RequestParam(required = false) Long arenaId,
+                        @RequestParam(defaultValue = "16") int cupoMax,
                         Authentication a, RedirectAttributes f) {
         if (nombre == null || nombre.isBlank()) {
             f.addFlashAttribute("error", "El nombre es obligatorio.");
             return "redirect:/torneos";
         }
+        if (cupoMax < 2 || cupoMax > 128) {
+            f.addFlashAttribute("error", "El cupo debe estar entre 2 y 128.");
+            return "redirect:/torneos";
+        }
         String detalle = descripcion == null ? "" : descripcion.trim();
         if (detalle.length() > 255) detalle = detalle.substring(0, 255);
+        Arena arena = arenaId == null ? null : arenas.findById(arenaId).orElse(null);
+        if (arenaId != null && arena == null) {
+            f.addFlashAttribute("error", "La arena seleccionada no existe.");
+            return "redirect:/torneos";
+        }
         Torneo t = torneos.save(new Torneo(nombre.trim(), detalle, formato,
-                usuarios.findByEmail(a.getName()).orElseThrow()));
+                usuarios.findByEmail(a.getName()).orElseThrow(), fechaInicio, arena, cupoMax));
         auditoria.save(new Auditoria(a.getName(), "CREAR_TORNEO",
                 t.getNombre() + " · " + t.getFormato().getEtiqueta()));
+        f.addFlashAttribute("ok", "Torneo creado.");
         return "redirect:/torneos/" + t.getId();
     }
 
@@ -77,6 +115,8 @@ public class TorneoController {
             f.addFlashAttribute("error", "El torneo está cerrado.");
         } else if (inscripciones.existsByTorneoIdAndJugadorId(id, jugadorId)) {
             f.addFlashAttribute("error", "El jugador ya está inscrito.");
+        } else if (inscripciones.findByTorneoId(id).size() >= t.getCupoMax()) {
+            f.addFlashAttribute("error", "El torneo alcanzó su cupo máximo de " + t.getCupoMax() + ".");
         } else {
             Usuario jugador = usuarios.findById(jugadorId).orElseThrow();
             if (jugador.getRol() != Rol.JUGADOR) {
@@ -85,6 +125,7 @@ public class TorneoController {
                 inscripciones.save(new Inscripcion(t, jugador));
                 auditoria.save(new Auditoria(a.getName(), "INSCRIBIR",
                         t.getNombre() + " ← " + jugador.getNombre()));
+                f.addFlashAttribute("ok", "Jugador inscrito.");
             }
         }
         return "redirect:/torneos/" + id;

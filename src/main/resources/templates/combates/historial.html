@@ -3,7 +3,7 @@
 <head th:replace="~{fragments :: head('Historial')}"></head>
 <body>
 <nav th:replace="~{fragments :: nav}"></nav>
-<main class="container pb-5">
+<main id="contenido" class="container pb-5">
   <div th:replace="~{fragments :: flash}"></div>
   <h3>Historial del combate #<span th:text="${c.id}"></span> (solo consulta)</h3>
   <p th:text="${c.luchador.nombre} + ' vs ' + c.oponente.nombre + ' · ' + c.arena.nombre"></p>

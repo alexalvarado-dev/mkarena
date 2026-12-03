@@ -1,6 +1,10 @@
 # MK Arena — Requisitos (EARS), roles y Scrum
 Proyecto académico UTS · Docente/PO: Julián Barney Jaimes Rincón · Equipo: Alexander Alvarado H., Jose Camilo Torra N.
 
+> **Documento histórico (MySQL).** Desde 2026-12-02 la fuente de verdad es `docs/sdd/specs/001-mkarena/spec.md`
+> y la constitución `docs/sdd/constitution.md`: PostgreSQL 16 es el único motor (ADR-001/ADR-003).
+> Este archivo se conserva por trazabilidad académica; no introduce requisitos vigentes.
+
 ## 1. Cambios respecto al Plan de Trabajo original
 | Antes (Word) | Alcance vigente (CR-002 + CR-004) | Motivo |
 |---|---|---|
